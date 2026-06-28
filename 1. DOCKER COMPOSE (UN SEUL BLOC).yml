@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: soc_postgres
+    restart: always
+    environment:
+      POSTGRES_DB: logistique
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+    ports:
+      - "5432:5432"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: soc_elasticsearch
+    environment:
+      discovery.type: single-node
+    ports:
+      - "9200:9200"
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    container_name: soc_kibana
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+
+  grafana:
+    image: grafana/grafana
+    container_name: soc_grafana
+    ports:
+      - "3000:3000"
+
+  wazuh:
+    image: wazuh/wazuh-manager
+    container_name: soc_wazuh
+    ports:
+      - "1514:1514"
+      - "1515:1515"
+
+  api:
+    build: ./api
+    container_name: soc_api
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+
+  websocket:
+    build: ./ws
+    container_name: soc_ws
+    ports:
+      - "6789:6789"
+    depends_on:
+      - postgres
